@@ -1,0 +1,1 @@
+CROSS_ENTROPY_DEFENSE: float = 1e-8
