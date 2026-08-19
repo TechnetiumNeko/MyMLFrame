@@ -5,10 +5,6 @@ from init import Init
 
 class Layer(ABC):
     @property
-    def has_params(self) -> bool: # type: ignore
-        pass
-
-    @property
     def input_count(self) -> int: # type: ignore
         pass
 
@@ -16,20 +12,11 @@ class Layer(ABC):
     def output_count(self) -> int: # type: ignore
         pass
 
-    def forward(self, data: arr):
+    def forward(self, data: arr) -> arr:
         return data
 
-    def grad(self, grad_y: arr, x: arr) -> arr:
+    def grad(self, grad_y: arr) -> arr:
         return grad_y
-
-    def grad_params(self, grad_y: arr, x: arr):
-        pass
-
-    def init(self, initializer: Init) -> None:
-        pass
-
-    def update_params(self, dparams: arr) -> None:
-        pass
 
 
 
@@ -40,3 +27,20 @@ class UnaryLayer(Layer):
         self.output_count: int = 1
         self.input_shape = to_shape(input_shape)
         self.output_shape = to_shape(output_shape)
+
+
+
+class ParamLayer(UnaryLayer):
+    # 有参数层的基类。
+    # 约定：子类必须设置 self.params: dict[str, arr]（参数名 -> 参数数组）。
+    # "这个层有没有参数"用 isinstance(layer, ParamLayer) 判断。
+    params: dict[str, arr]
+
+    def grad_params(self, grad_y: arr) -> dict[str, arr]: # type: ignore
+        pass
+
+    def init(self, initializer: Init) -> None:
+        initializer.layer_init(self)
+
+    def update_params(self, dparams: dict[str, arr]) -> None:
+        pass

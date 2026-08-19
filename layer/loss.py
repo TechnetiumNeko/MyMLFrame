@@ -24,15 +24,14 @@ class MeanSquaredError(LossLayer):
     dL/dyi = yi - y0
     '''
     def __init__(self, input_shape):
-        self.has_params: bool = False
         super().__init__(input_shape)
 
     def forward(self, data: arr) -> arr:
-        gap: arr = data - self._real
-        return 0.5 * np.sum(gap ** 2, axis = tuple(range(1, len(data.shape)))) # Shape: (Batchsize, )
+        self._cache: arr = data - self._real
+        return 0.5 * np.sum(self._cache ** 2, axis = tuple(range(1, len(data.shape)))) # Shape: (Batchsize, )
 
-    def grad(self, grad_y, x: arr) -> arr:
-        return (x - self._real)
+    def grad(self, grad_y) -> arr:
+        return self._cache
 
 
 class CrossEntropy(LossLayer):
@@ -42,11 +41,11 @@ class CrossEntropy(LossLayer):
     dL/dy'i = - yi/y'i
     '''
     def __init__(self, input_shape):
-        self.has_params: bool = False
         super().__init__(input_shape)
 
     def forward(self, data: arr) -> arr:
-        return (-np.sum(self._real * np.log(data+ CROSS_ENTROPY_DEFENSE), axis = tuple(range(1, len(data.shape)))))
+        self._cache = data + CROSS_ENTROPY_DEFENSE
+        return (-np.sum(self._real * np.log(self._cache), axis = tuple(range(1, len(data.shape)))))
 
-    def grad(self, grad_y, x: arr) -> arr:
-        return -(self._real / (x + CROSS_ENTROPY_DEFENSE))
+    def grad(self, grad_y) -> arr:
+        return -(self._real / self._cache)
