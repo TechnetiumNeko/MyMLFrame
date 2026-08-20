@@ -71,7 +71,7 @@ class FunctionData(Data):
         self._val_y = self._y[idx[n_train:]]
         self.dataset_size = n_train # 拆分后训练集变小
 
-    def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]:
+    def generate(self, batchsize: int, training: bool, supervised: bool) -> tuple[arr, arr] | tuple[arr, None]:
         if not self._is_initialized:
             raise RuntimeError("请先调用 dataset_generate 生成数据")
         assert self._train_x is not None and self._train_y is not None
@@ -88,7 +88,7 @@ class FunctionData(Data):
         n = X.shape[0]
         idx = np.random.choice(n, size = min(batchsize, n), replace = False)
         data = X[idx]
-        if not with_real:
+        if not supervised:
             return (data, None)
         real = y[idx] # (B, 1)
         return (data, real)

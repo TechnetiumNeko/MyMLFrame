@@ -14,11 +14,11 @@ class Optim():
     def __init__(self) -> None:
         pass
 
-    def startrun(self) -> None:
+    def _startrun(self) -> None:
         pass
 
     def optimize(self, grad: dict[Layer, dict[str, arr]], learning_rate: float) -> None:
         pass
 
-    def endrun(self) -> None:
+    def _endrun(self) -> None:
         pass

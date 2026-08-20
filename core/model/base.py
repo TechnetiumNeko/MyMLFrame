@@ -7,6 +7,7 @@ from MyMLFrame.core.model.struct import Connection, HyperParams
 from MyMLFrame.core.saving import Saving
 from MyMLFrame.core.data import Data
 from MyMLFrame.core.optim import Optim
+from MyMLFrame.core.hyperoptim import HyperOptim
 
 
 
@@ -25,7 +26,8 @@ class Model():
         self.graph: Graph = Graph(self)
         self.recorder: Recorder = Recorder(self) # TO DO
         self.saving: Saving = Saving(self)
-        self.hyperparams: HyperParams = HyperParams()
+        self.hyperoptim: HyperOptim = HyperOptim(self)
+        self.default_hyperparams: HyperParams = HyperParams()
         self.connections: set[Connection] = set()
         self.layers: set[Layer] = {input_layer, output_layer, loss_layer}
         # 由于不同模型可能共享层，以下值均没有强制检查，仅使用self.recorder发出警告
@@ -34,7 +36,9 @@ class Model():
         self.is_saving_newest: bool = False
         self.is_data_shape_checked: bool = False
         self.is_dataset_initialized: bool = False
+        self.is_running: bool = False
 
+# =============== CONNECTION =============== #
 
     def _check_connect_legal(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> tuple[int ,...]:
         # 检查合法性。失败报错，成功返回 shape
@@ -100,6 +104,7 @@ class Model():
         else:
             self.recorder.warning("消除连接失败，未找到对应的连接")
 
+# =============== INITIALIZATION =============== #
 
     def initialize_params(self):
         # 初始化自己的所有层参数
@@ -119,22 +124,6 @@ class Model():
         self.is_graph_newest = True
 
 
-    def save_params(self, path: str | None = None):
-        # 存储参数和超参数
-        if self.saving._save(path=path):
-            self.is_saving_newest = True
-        else:
-            self.recorder.warning("保存未成功")
-
-
-    def load_params(self, path: str):
-        if self.saving._load(path = path):
-            self.is_layers_initialized = True
-            self.is_saving_newest = True
-        else:
-            self.recorder.warning("加载未成功")
-
-
     def check_data_shape(self):
         if (self.data.shape() == self.input_layer.input_shape):
             self.is_data_shape_checked = True
@@ -148,18 +137,41 @@ class Model():
         self.is_dataset_initialized = True
 
 
-    def main_prepare(self):
+    def initialize_all(self, training_set_ratio: float):
         self.check_data_shape()
         self.initialize_params()
         self.update_graph()
+        self.split_dataset(training_set_ratio)
+
+# =============== SAVE & LOAD =============== #
+
+    def save_params(self, path: str | None = None):
+        # 存储参数和超参数
+        if self.saving._save(path=path):
+            self.is_saving_newest = True
+            self.recorder.saying("已保存参数")
+        else:
+            self.recorder.warning("保存未成功")
 
 
-    def run(self,
-            time: int, 
-            report_interval: int, 
-            training: bool, 
-            with_real: bool = True,
-            render: bool = False) -> None:
+    def load_params(self, path: str):
+        if self.saving._load(path = path):
+            self.is_layers_initialized = True
+            self.is_saving_newest = True
+            self.recorder.saying("已从文件加载参数")
+        else:
+            self.recorder.warning("参数加载未成功")
+
+    def save_log(self, path: str | None = None):
+        # 存储日志
+        if self.recorder._save(path = path):
+            self.recorder.saying("已保存日志")
+        else:
+            self.recorder.warning("日志保存未成功")        
+
+# =============== RUNNING =============== #
+
+    def start_run(self) -> None:
         if not self.is_layers_initialized:
             self.recorder.warning("运行开始前层可能未初始化！")
         if not self.is_graph_newest:
@@ -168,28 +180,55 @@ class Model():
             self.recorder.warning("输入尺寸未检查！")
         if not self.is_dataset_initialized:
             self.recorder.warning("数据集可能未初始化！")
+        self.recorder._startrun()
+        self.optim._startrun()
+        self.hyperoptim._startrun()
+        self.is_running = True
 
-        self.recorder.info_startrun(time = time, batchsize = self.hyperparams.batchsize, report_interval = report_interval)
-        self.optim.startrun()
+    def end_run(self) -> None:
+        self.optim._endrun()
+        self.hyperoptim._endrun()
+        self.recorder._endrun()
+        self.is_running = False
 
-        for i in range(time):
-            data: arr
-            real: arr | None
-            data, real = self.data.generate(batchsize = self.hyperparams.batchsize, training = training, with_real = with_real)
-
+    def train(self, supervised: bool = True, report_level: int = 0):
+            assert self.is_running, "模型未启动"
+            batchsize = self.hyperoptim.params.batchsize
+            learning_rate = self.hyperoptim.params.learning_rate
+            # 数据生成
+            data, real = self.data.generate(batchsize, training = True, supervised = supervised)
             # 前向传播
-            output: arr
-            loss: arr | None
             output, loss = self.graph._forward(data, real)
-
-            # 如果是训练集 且 有真值 且 有学习率，后向传播并且优化
-            if (self.hyperparams.learning_rate != 0 and training and with_real):
+            # 如果有真值且有学习率，后向传播并且优化
+            if (learning_rate != 0 and supervised):
                 grad_params = self.graph._grad(collect_grad_params = True)
-                self.optim.optimize(grad = grad_params, learning_rate = self.hyperparams.learning_rate) # type: ignore
+                self.optim.optimize(grad_params, learning_rate) # type: ignore
+            # 报告
+            if report_level == 0:
+                self.recorder.train_record(level = 0)
+            elif report_level == 1:
+                self.recorder.train_record(level = 1, loss = loss, learning_rate = learning_rate)
+            elif report_level == 2:
+                self.recorder.train_record(level = 2, loss = loss, learning_rate = learning_rate)
+            elif report_level == 3:
+                self.recorder.train_record(level = 3, loss = loss, learning_rate = learning_rate, data = data, real = real, output = output)
 
-            # 如果有真值 且 是记录轮次，计算误差和输出内容。render 只渲染 batch 里面的第一个数据
-            if (with_real and i % report_interval == 0):
-                self.recorder.info_inrun(data = data, output = output, real = real, loss = loss, learning_rate = self.hyperparams.learning_rate, render = render)
+    def test(self, supervised: bool = True, report_level: int = 1):
+            assert self.is_running, "模型未启动"
+            batchsize = self.hyperoptim.params.batchsize
+            # 数据生成
+            data, real = self.data.generate(batchsize, training = False, supervised = supervised)
+            # 前向传播
+            output, loss = self.graph._forward(data, real)
+            # 报告
+            if report_level == 0:
+                self.recorder.test_record(level = 0)
+            elif report_level == 1:
+                self.recorder.test_record(level = 1, loss = loss)
+            elif report_level == 2:
+                self.recorder.test_record(level = 2, loss = loss)
+            elif report_level == 3:
+                self.recorder.test_record(level = 3, loss = loss, data = data, real = real, output = output)
 
-        self.recorder.info_endrun()
-        self.optim.endrun()
+    def hyper_optimize(self) -> None:
+        self.hyperoptim._optimize()

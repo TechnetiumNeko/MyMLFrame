@@ -15,7 +15,7 @@ class Data():
         # 返回数据尺寸（单个样本形状）
         pass
 
-    def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]: # type: ignore
+    def generate(self, batchsize: int, training: bool, supervised: bool) -> tuple[arr, arr] | tuple[arr, None]: # type: ignore
         # 随机生成数据，拼接好发送
         pass
 
@@ -24,7 +24,7 @@ class Data():
         pass
 
     def render_datalike(self, data: arr) -> str:
-        return "[无渲染方式的数据]"
+        return "[无渲染]"
 
     def render_reallike(self, data: arr) -> str:
-        return "[无渲染方式的结果]"
+        return "[无渲染]"

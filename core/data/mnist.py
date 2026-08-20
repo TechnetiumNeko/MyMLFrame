@@ -76,7 +76,7 @@ class MNIST(Data):
         self._val_y = self._y_train[idx[n_train:]]
         self.dataset_size = n_train # 拆分后训练集变小
 
-    def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]:
+    def generate(self, batchsize: int, training: bool, supervised: bool) -> tuple[arr, arr] | tuple[arr, None]:
         # 从 train 抽（training=True），否则优先 val、再 test
         if training:
             X, y = self._train_x, self._train_y
@@ -89,7 +89,7 @@ class MNIST(Data):
         n = X.shape[0]
         idx = np.random.choice(n, size=min(batchsize, n), replace=False)
         data = X[idx]
-        if not with_real:
+        if not supervised:
             return (data, None)
         # one-hot 标签 (B, 10)
         real = np.zeros((idx.shape[0], 10), dtype=np.float32)

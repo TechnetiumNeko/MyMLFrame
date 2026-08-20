@@ -29,7 +29,7 @@ class Saving():
 
         data = {
             'weights': weights,
-            'hyperparams': self.model.hyperparams,
+            'hyperparams': self.model.default_hyperparams,
         }
         try:
             with open(filepath, 'wb') as f:
@@ -68,5 +68,5 @@ class Saving():
                 else:
                     self.model.recorder.warning(f"层 {type(layer).__name__} 无参数 {name}，跳过")
         if 'hyperparams' in data:
-            self.model.hyperparams = data['hyperparams']
+            self.model.default_hyperparams = data['hyperparams']
         return True
