@@ -130,7 +130,7 @@ class Model():
 
 
     def check_data_shape(self):
-        if (self.data.shape == self.input_layer.input_shape):
+        if (self.data.shape() == self.input_layer.input_shape):
             self.is_data_shape_checked = True
         else:
             self.recorder.warning("数据输入端口尺寸不正确！")

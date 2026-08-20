@@ -9,8 +9,8 @@ class Data():
     def __init__(self) -> None:
         pass
 
-    def shape(self) -> arr: # type: ignore
-        # 返回数据尺寸
+    def shape(self) -> tuple[int, ...]: # type: ignore
+        # 返回数据尺寸（单个样本形状）
         pass
 
     def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]: # type: ignore
@@ -20,3 +20,6 @@ class Data():
     def _split(self, training_set_ratio: float) -> None:
         # 将数据按照比率划分
         pass
+
+    def render_data(self, data: arr) -> str:
+        return "[无渲染方式的数据]"
