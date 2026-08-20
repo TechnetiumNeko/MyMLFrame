@@ -11,8 +11,7 @@ class Optim():
     优化器：作为 Model 的实例变量，由 Model 调用，根据 Graph 递送的梯度更新权重。
     优化器自身的状态（动量、迭代计数等）存储在实例上。
     '''
-    def __init__(self, model: Model) -> None:
-        self.model: Model = model
+    def __init__(self) -> None:
         pass
 
     def startrun(self) -> None:

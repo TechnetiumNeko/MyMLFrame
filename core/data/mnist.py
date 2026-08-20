@@ -36,9 +36,9 @@ class MNIST(Data):
     原始 idx 文件放在 MyMLFrame/dataset/ 下。
     标签以 one-hot (B, 10) 形式返回，配合输出层形状 (10,)。
     '''
-    def __init__(self, path: str | None = None, flatten: bool = True, normalize: bool = True) -> None:
+    def __init__(self, flatten: bool = True, normalize: bool = True) -> None:
         super().__init__()
-        self._data_dir: str = path if path is not None else DATA_DIR
+        self._data_dir: str = DATA_DIR
         self.flatten: bool = flatten
         self.normalize: bool = normalize
 

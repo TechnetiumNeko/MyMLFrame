@@ -85,6 +85,11 @@ class Model():
         self.is_saving_newest = False
 
 
+    def chain(self, *args):
+        for i in range(len(args) - 1):
+            self.connect(args[i], args[i+1])
+
+
     def deconnect(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> None:
         shape = self._check_connect_legal(layer_from, layer_to, port_from, port_to)
         check = Connection(layer_from, layer_to, shape, port_from, port_to)
@@ -105,6 +110,7 @@ class Model():
             if isinstance(layer, ParamLayer):
                 self.init.layer_init(layer)
         self.is_saving_newest = False
+        self.is_layers_initialized = True
 
 
     def update_graph(self):
@@ -141,6 +147,11 @@ class Model():
         self.data._split(training_set_ratio)
         self.is_dataset_initialized = True
 
+
+    def main_prepare(self):
+        self.check_data_shape()
+        self.initialize_params()
+        self.update_graph()
 
 
     def run(self,

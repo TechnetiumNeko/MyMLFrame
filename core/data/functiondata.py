@@ -9,16 +9,16 @@ import os
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'dataset')
 
 
-class Function(Data):
+class FunctionData(Data):
     '''
     由函数图像生成的二维点二分类数据集。
     dataset_generate(func, amount)：生成 amount 个 [-1,1]² 的随机点，
     以 func(x, y) -> bool 判断类别（True → 1，False → 0），并存储为 json。
     标签以 (B, 1) 的 0/1 返回，配合输出层形状 (1,)。
     '''
-    def __init__(self, path: str | None = None) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self._data_dir: str = path if path is not None else DATA_DIR
+        self._data_dir: str = DATA_DIR
         self._X: arr | None = None   # (N, 2)
         self._y: arr | None = None   # (N, 1)
         self._train_x: arr | None = None
