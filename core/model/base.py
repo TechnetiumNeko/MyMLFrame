@@ -174,7 +174,7 @@ class Model():
             # 如果是训练集 且 有真值 且 有学习率，后向传播并且优化
             if (self.hyperparams.learning_rate != 0 and training and with_real):
                 grad_params = self.graph._grad(collect_grad_params = True)
-                self.optim.optimize(grad = grad_params, learning_rate = self.hyperparams.learning_rate)
+                self.optim.optimize(grad = grad_params, learning_rate = self.hyperparams.learning_rate) # type: ignore
 
             # 如果有真值 且 是记录轮次，计算误差和输出内容。render 只渲染 batch 里面的第一个数据
             if (with_real and i % report_interval == 0):
