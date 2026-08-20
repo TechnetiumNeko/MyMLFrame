@@ -1,0 +1,22 @@
+from __future__ import annotations
+from MyMLFrame.core.utils import *
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from MyMLFrame.core.model import Model
+
+
+class Data():
+    def __init__(self) -> None:
+        pass
+
+    def shape(self) -> arr: # type: ignore
+        # 返回数据尺寸
+        pass
+
+    def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]: # type: ignore
+        # 随机生成数据，拼接好发送
+        pass
+
+    def _split(self, training_set_ratio: float) -> None:
+        # 将数据按照比率划分
+        pass

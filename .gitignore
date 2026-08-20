@@ -26,3 +26,6 @@ Thumbs.db
 
 # 开发笔记
 dev/
+
+# 模型权重
+savings/
