@@ -50,6 +50,7 @@ class MNIST(Data):
         self._train_y: arr = self._y_train
         self._val_x: arr | None = None
         self._val_y: arr | None = None
+        self.dataset_size: int = self._X_train.shape[0] # 训练集样本总数
 
     def _load(self, files: tuple[str, str]) -> tuple[arr, arr]:
         X = _read_idx_images(os.path.join(self._data_dir, files[0]))
@@ -73,6 +74,7 @@ class MNIST(Data):
         self._train_y = self._y_train[idx[:n_train]]
         self._val_x = self._X_train[idx[n_train:]]
         self._val_y = self._y_train[idx[n_train:]]
+        self.dataset_size = n_train # 拆分后训练集变小
 
     def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]:
         # 从 train 抽（training=True），否则优先 val、再 test
@@ -94,8 +96,9 @@ class MNIST(Data):
         real[np.arange(idx.shape[0]), y[idx]] = 1.0
         return (data, real)
 
-    def render_data(self, data: arr) -> str:
-        # 单条数据渲染成字符画。data 可为 (784,) 或 (28, 28)，取值 0~255 或 0~1
+    def render_datalike(self, data: arr) -> str:
+        # 单条数据渲染成字符画（56×28：每像素横向加倍，使字符终端里呈正方形观感）
+        # data 可为 (784,) 或 (28, 28)，取值 0~255 或 0~1
         img = np.asarray(data).reshape(28, 28)
         if img.max() > 1.0:
             img = img / 255.0
@@ -104,5 +107,15 @@ class MNIST(Data):
         lines = []
         for row in img:
             idx = (np.clip(row, 0.0, 1.0) * level).astype(int)
-            lines.append(''.join(chars[i] for i in idx))
+            lines.append(''.join(chars[i] * 2 for i in idx))
         return '\n'.join(lines)
+
+    def render_reallike(self, data: arr) -> str:
+        # 分类向量值表：十行，每行「数字 + 预测概率」。
+        # data 可为 (10,) 或 (B, 10)，批量时取第一条
+        vec = np.asarray(data)
+        if vec.ndim > 1:
+            vec = vec.reshape(-1, 10)[0]
+        if vec.size != 10:
+            raise ValueError(f"MNIST 渲染需要 10 维分类向量，得到 {vec.shape}")
+        return '\n'.join(f"{i}: {p:.4f}" for i, p in enumerate(vec))

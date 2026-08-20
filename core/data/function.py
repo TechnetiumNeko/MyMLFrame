@@ -41,6 +41,7 @@ class Function(Data):
         # 默认不拆分，训练集 = 全部
         self._train_x, self._train_y = X, y
         self._val_x = self._val_y = None
+        self.dataset_size: int = amount # 训练集样本总数
         self._is_initialized = True
 
         # 存储为 json（参考第一版 dataset_generator）
@@ -68,6 +69,7 @@ class Function(Data):
         self._train_y = self._y[idx[:n_train]]
         self._val_x = self._X[idx[n_train:]]
         self._val_y = self._y[idx[n_train:]]
+        self.dataset_size = n_train # 拆分后训练集变小
 
     def generate(self, batchsize: int, training: bool, with_real: bool) -> tuple[arr, arr] | tuple[arr, None]:
         if not self._is_initialized:

@@ -6,6 +6,8 @@ if TYPE_CHECKING:
 
 
 class Data():
+    dataset_size: int # 训练集样本总数（由子类在加载/生成时设置）
+
     def __init__(self) -> None:
         pass
 
@@ -21,5 +23,8 @@ class Data():
         # 将数据按照比率划分
         pass
 
-    def render_data(self, data: arr) -> str:
+    def render_datalike(self, data: arr) -> str:
         return "[无渲染方式的数据]"
+
+    def render_reallike(self, data: arr) -> str:
+        return "[无渲染方式的结果]"

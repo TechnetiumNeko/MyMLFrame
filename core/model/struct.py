@@ -14,4 +14,5 @@ class Connection:
 class HyperParams:
     batchsize: int = 1
     learning_rate: float = 0.0
-    safe_mode: bool = True # 是否打印 warning 信息
+    show_warning: bool = True # 是否打印 warning 信息
+    show_saying: bool = True # 是否打印 saying 信息

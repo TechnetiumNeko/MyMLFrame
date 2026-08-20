@@ -147,7 +147,8 @@ class Model():
             time: int, 
             report_interval: int, 
             training: bool, 
-            with_real: bool = True) -> None:
+            with_real: bool = True,
+            render: bool = False) -> None:
         if not self.is_layers_initialized:
             self.recorder.warning("运行开始前层可能未初始化！")
         if not self.is_graph_newest:
@@ -157,7 +158,7 @@ class Model():
         if not self.is_dataset_initialized:
             self.recorder.warning("数据集可能未初始化！")
 
-        self.recorder.info_startrun(time = time, batchsize = self.hyperparams.batchsize)
+        self.recorder.info_startrun(time = time, batchsize = self.hyperparams.batchsize, report_interval = report_interval)
         self.optim.startrun()
 
         for i in range(time):
@@ -175,9 +176,9 @@ class Model():
                 grad_params = self.graph._grad(collect_grad_params = True)
                 self.optim.optimize(grad = grad_params, learning_rate = self.hyperparams.learning_rate)
 
-            # 如果有真值 且 是记录轮次，计算误差和输出内容
+            # 如果有真值 且 是记录轮次，计算误差和输出内容。render 只渲染 batch 里面的第一个数据
             if (with_real and i % report_interval == 0):
-                self.recorder.info_inrun(data = data, output = output, real = real, loss = loss)
+                self.recorder.info_inrun(data = data, output = output, real = real, loss = loss, learning_rate = self.hyperparams.learning_rate, render = render)
 
         self.recorder.info_endrun()
         self.optim.endrun()
