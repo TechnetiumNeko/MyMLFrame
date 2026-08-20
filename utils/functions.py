@@ -1,4 +1,4 @@
-from names import *
+from MyMLFrame.utils.names import *
 from scipy.special import expit
 
 def to_shape(x) -> tuple[int, ...]:

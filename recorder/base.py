@@ -1,8 +1,13 @@
-from utils import *
+from __future__ import annotations
 
+from MyMLFrame.utils import *
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from MyMLFrame.model import Model
 
 class Recorder():
-    def __init__(self):
+    def __init__(self, model: Model):
+        self.model: Model = model
         pass
 
     def warning(self, text: str, send_immediately = True):

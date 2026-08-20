@@ -1,3 +1,3 @@
-from base import Recorder
+from MyMLFrame.recorder.base import Recorder
 
 __all__ = ['Recorder']

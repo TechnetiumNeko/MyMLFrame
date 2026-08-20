@@ -1,5 +1,5 @@
-from base import UnaryLayer
-from utils import *
+from MyMLFrame.layer.base import UnaryLayer
+from MyMLFrame.utils import *
 
 class InputLayer(UnaryLayer):
     def __init__(self, input_shape):

@@ -1,6 +1,6 @@
-from utils import *
-from base import ParamLayer
-from init import Init
+from MyMLFrame.utils import *
+from MyMLFrame.layer.base import ParamLayer
+from MyMLFrame.init import Init
 
 class Dense(ParamLayer):
     # y = Wx + b

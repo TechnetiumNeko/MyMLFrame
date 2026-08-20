@@ -1,11 +1,11 @@
-from utils import *
+from MyMLFrame.utils import *
 
 class Init():
     def layer_init(self, layer) -> None:
         '''
         按层的具体类型分派初始化。新增层类型时，在这里加分支并实现对应的 _init_xxx
         '''
-        from layer import Dense
+        from MyMLFrame.layer import Dense
         if isinstance(layer, Dense):
             self._init_dense(layer)
         else:

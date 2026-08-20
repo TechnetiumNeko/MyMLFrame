@@ -1,43 +1,40 @@
-from utils import *
-from layer import *
-from init import Init
-from recorder import Recorder
-from dataclasses import dataclass
+from MyMLFrame.utils import *
+from MyMLFrame.layer import *
+from MyMLFrame.init import Init
+from MyMLFrame.recorder import Recorder
+from MyMLFrame.graph import Graph
+from MyMLFrame.model.struct import Connection, HyperParams
+from MyMLFrame.saving import Saving
+from MyMLFrame.data import Data
+from MyMLFrame.optim import Optim
 
-
-@dataclass(frozen=True)
-class Connection:
-    layer_from: Layer
-    layer_to: Layer
-    data_shape: tuple[int, ...]
-    port_from: int = -1
-    port_to: int = -1
-        
 
 
 class Model():
     def __init__(self, input_layer: InputLayer, output_layer: OutputLayer, 
                  loss_layer: LossLayer, init: Init,
-                 optim, # Optim
-                 data, # Data
+                 optim: Optim, 
+                 data: Data, 
                 ) -> None:
-        self.input_layer = input_layer
-        self.output_layer = output_layer
-        self.loss_layer = loss_layer
-        self.init = init
-        self.optim = optim
-        self.data = data
-        # self.graph = Graph()
-        self.recorder = Recorder()
-        # self.saving = Saving()
+        self.input_layer: InputLayer = input_layer # 约定其不存在前层
+        self.output_layer: OutputLayer = output_layer
+        self.loss_layer: LossLayer = loss_layer # 约定其不存在后层
+        self.init: Init = init
+        self.optim = optim  # TO DO
+        self.data: Data = data  # TO DO
+        self.graph: Graph = Graph(self)
+        self.recorder: Recorder = Recorder(self) # TO DO
+        self.saving: Saving = Saving(self)
+        self.hyperparams: HyperParams = HyperParams()
         self.connections: set[Connection] = set()
         self.layers: set[Layer] = {input_layer, output_layer, loss_layer}
         # 由于不同模型可能共享层，以下值均没有强制检查，仅使用self.recorder发出警告
-        self.is_layers_initialized: bool = False 
+        self.is_layers_initialized: bool = False
         self.is_graph_newest: bool = False # 同上
+        self.is_saving_newest: bool = False
 
 
-    def check_connect_legal(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> tuple[int ,...]:
+    def _check_connect_legal(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> tuple[int ,...]:
         # 检查合法性。失败报错，成功返回 shape
         # 在这里检查 port 和形状是否匹配。跑模型时无此操作，无需优化
         if port_from == -1:
@@ -78,11 +75,23 @@ class Model():
 
 
     def connect(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> None:
-        shape = self.check_connect_legal(layer_from, layer_to, port_from, port_to)
+        shape = self._check_connect_legal(layer_from, layer_to, port_from, port_to)
         self.layers.add(layer_from)
         self.layers.add(layer_to)
         self.connections.add(Connection(layer_from, layer_to, shape, port_from, port_to))
         self.is_graph_newest = False
+        self.is_saving_newest = False
+
+
+    def deconnect(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> None:
+        shape = self._check_connect_legal(layer_from, layer_to, port_from, port_to)
+        check = Connection(layer_from, layer_to, shape, port_from, port_to)
+        if check in self.connections:
+            self.connections.discard(check)
+            self.is_graph_newest = False
+            self.is_saving_newest = False
+        else:
+            self.recorder.warning("消除连接失败，未找到对应的连接")
 
 
     def initialize_params(self):
@@ -93,12 +102,29 @@ class Model():
         for layer in self.layers:
             if isinstance(layer, ParamLayer):
                 self.init.layer_init(layer)
+        self.is_saving_newest = False
 
 
-    def deconnect(self, layer_from: Layer, layer_to: Layer, port_from: int = -1, port_to: int = -1) -> None:
-        shape = self.check_connect_legal(layer_from, layer_to, port_from, port_to)
-        check = Connection(layer_from, layer_to, shape, port_from, port_to)
-        if check in self.connections:
-            self.connections.discard(check)
+    def update_graph(self):
+        # 调用 Graph 构造计算图
+        self.graph._build()
+        self.is_graph_newest = True
+
+
+    def save_params(self, path: str | None = None):
+        # 存储参数和超参数
+        if self.saving._save(path=path):
+            self.is_saving_newest = True
         else:
-            self.recorder.warning("消除连接失败，未找到对应的连接")
+            self.recorder.warning("保存未成功")
+
+
+    def load_params(self, path: str):
+        if self.saving._load(path = path):
+            self.is_saving_newest = True
+        else:
+            self.recorder.warning("加载未成功")
+
+
+    def run(self, batchsize: int, time: int, report_interval: int, training: bool):
+        pass

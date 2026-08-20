@@ -1,5 +1,5 @@
-from utils import *
-from base import UnaryLayer
+from MyMLFrame.utils import *
+from MyMLFrame.layer.base import UnaryLayer
 
 class TransformationLayer(UnaryLayer):
     def __init__(self, input_shape, output_shape = None):

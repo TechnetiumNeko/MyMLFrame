@@ -1,23 +1,17 @@
-from utils import *
+from MyMLFrame.utils import *
 from abc import ABC
 
-from init import Init
+from MyMLFrame.init import Init
 
 class Layer(ABC):
-    @property
-    def input_count(self) -> int: # type: ignore
-        pass
+    input_count: int
+    output_count: int
 
-    @property
-    def output_count(self) -> int: # type: ignore
-        pass
-
-    def forward(self, data: arr) -> arr:
+    def forward(self, data):
         return data
 
-    def grad(self, grad_y: arr) -> arr:
+    def grad(self, grad_y):
         return grad_y
-
 
 
 class UnaryLayer(Layer):
@@ -27,6 +21,12 @@ class UnaryLayer(Layer):
         self.output_count: int = 1
         self.input_shape = to_shape(input_shape)
         self.output_shape = to_shape(output_shape)
+
+    def forward(self, data: arr) -> arr:
+        return data
+
+    def grad(self, grad_y: arr) -> arr:
+        return grad_y
 
 
 
