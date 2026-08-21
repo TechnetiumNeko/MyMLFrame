@@ -30,6 +30,12 @@ def _read_idx_labels(path: str) -> arr:
     return data
 
 
+def _gray_cell(value: float) -> str:
+    # 黑白灰背景块：v∈[0,1] → 黑(0) 到 白(255)。双空格宽度，保持方形观感
+    g = int(round(float(np.clip(value, 0.0, 1.0)) * 255))
+    return f"\033[48;2;{g};{g};{g}m  \033[0m"
+
+
 class MNIST(Data):
     '''
     MNIST 手写数字数据集。
@@ -96,21 +102,15 @@ class MNIST(Data):
         real[np.arange(idx.shape[0]), y[idx]] = 1.0
         return (data, real)
 
-    def render_datalike(self, data: arr) -> str:
-        # 单条数据渲染成字符画（56×28：每像素横向加倍，使字符终端里呈正方形观感）
+    def render_datalike(self, data: arr, model) -> str:
+        # 单条数据渲染成黑白灰背景块（56×28：每像素双空格宽，保持正方形观感）
         # data 可为 (784,) 或 (28, 28)，取值 0~255 或 0~1
         img = np.asarray(data).reshape(28, 28)
         if img.max() > 1.0:
             img = img / 255.0
-        chars = " .:-=+*#%@"
-        level = len(chars) - 1
-        lines = []
-        for row in img:
-            idx = (np.clip(row, 0.0, 1.0) * level).astype(int)
-            lines.append(''.join(chars[i] * 2 for i in idx))
-        return '\n'.join(lines)
+        return '\n'.join(''.join(_gray_cell(v) for v in row) for row in img)
 
-    def render_reallike(self, data: arr) -> str:
+    def render_reallike(self, data: arr, model) -> str:
         # 分类向量值表：十行，每行「数字 + 预测概率」。
         # data 可为 (10,) 或 (B, 10)，批量时取第一条
         vec = np.asarray(data)

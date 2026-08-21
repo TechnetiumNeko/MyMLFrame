@@ -49,3 +49,24 @@ class CrossEntropy(LossLayer):
 
     def grad(self, grad_y) -> arr:
         return -(self._real / self._cache)
+
+class BinaryEntropyLoss(LossLayer):
+    '''
+    专为二分类问题设计的交叉熵，固定1输入，直接接 sigmoid 的输出，会将其处理为两个输入 x 与 (1-x).
+    L = -[ ylogx + (1-y)log(1-x) ]
+    dL/dx = (1-y)/(1-x) - y/x
+    '''
+    def __init__(self):
+        super().__init__(1)
+
+    def forward(self, data: arr) -> arr:
+        self._cache_x = data + CROSS_ENTROPY_DEFENSE # (B, 1)
+        self._cache_1mx = 1 - data + CROSS_ENTROPY_DEFENSE # (B, 1)
+        axis = tuple(range(1, len(data.shape)))
+        return -(self._real * np.log(self._cache_x) + (1 - self._real) * np.log(self._cache_1mx)).sum(axis = axis)
+
+    def grad(self, grad_y) -> arr:
+        # dL/dx = (1-y)/(1-x) - y/x
+        return (1 - self._real) / self._cache_1mx - self._real / self._cache_x
+
+    

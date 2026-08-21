@@ -93,8 +93,8 @@ class Recorder():
         if level >= 2:
             print(f"[TRAIN] Epoch: {self.train_epoch_count}; Loss: {average_loss:.6f}; L.L.R.: {learning_rate:.6f}")
         if level == 3:
-            print(self.model.data.render_datalike(data[0])) # type: ignore
-            print(self.model.data.render_reallike(output[0])) # type: ignore
+            print(self.model.data.render_datalike(data[0], self.model)) # type: ignore
+            print(self.model.data.render_reallike(output[0], self.model)) # type: ignore
 
     def test_record(self, level: int, loss: arr | None = None, data: arr | None = None, output: arr | None = None, real: arr | None = None) -> None:
         self.test_epoch_count += 1
@@ -116,8 +116,8 @@ class Recorder():
         if level >= 2:
             print(f"[TEST] Epoch: {self.test_epoch_count}; Loss: {average_loss:.6f};")
         if level == 3:
-            print(self.model.data.render_datalike(data[0])) # type: ignore
-            print(self.model.data.render_reallike(output[0])) # type: ignore
+            print(self.model.data.render_datalike(data[0], self.model)) # type: ignore
+            print(self.model.data.render_reallike(output[0], self.model)) # type: ignore
 
 # =============== SAVING =============== #
 

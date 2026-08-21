@@ -70,21 +70,3 @@ class SoftMax(TransformationLayer):
         s = np.sum(flatten_exp_x_s, axis = 1, keepdims = True) # (B, 1)
         grad = flatten_exp_x_s / s * (flatten_grad_y - r/s)
         return np.reshape(grad, shape = (self._cache_exp_s.shape[0], *self.input_shape))
-
-
-
-class Scale(TransformationLayer):
-    '''
-    线性缩放 y = k * x + b，通常用于最后输出。
-    '''
-    def __init__(self, input_shape, k: float = 1.0, b: float = 0.0):
-        super().__init__(input_shape)
-        self.k: float = k
-        self.b: float = b
-
-    def forward(self, data: arr) -> arr:
-        return self.k * data + self.b
-
-    def grad(self, grad_y: arr) -> arr:
-        # dy/dx = k
-        return grad_y * self.k

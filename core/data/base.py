@@ -23,8 +23,8 @@ class Data():
         # 将数据按照比率划分
         pass
 
-    def render_datalike(self, data: arr) -> str:
+    def render_datalike(self, data: arr, model: Model) -> str:
         return "[无渲染]"
 
-    def render_reallike(self, data: arr) -> str:
+    def render_reallike(self, data: arr, model: Model) -> str:
         return "[无渲染]"
