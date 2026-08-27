@@ -12,9 +12,11 @@ from MyMLFrame.core.layer import Layer, ParamLayer
 
 class PlainSGD(Optim):
     # 无需记录任何信息，减就完了
-    def optimize(self, grad: dict[Layer, dict[str, arr]], learning_rate: float) -> None:
+    def optimize(self, grad: dict[Layer, dict[str, arr]], learning_rate: float, ignore_layers: list[Layer]) -> None:
         for layer, grads in grad.items():
             assert isinstance(layer, ParamLayer)
+            if layer in ignore_layers:
+                continue
             update: dict[str, arr] = {}
             for param_name, param in grads.items():
                 avg_param = np.average(param, axis=0)

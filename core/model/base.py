@@ -191,7 +191,7 @@ class Model():
         self.recorder._endrun()
         self.is_running = False
 
-    def train(self, supervised: bool = True, report_level: int = 0):
+    def train(self, supervised: bool = True, report_level: int = 0, ignore_layers: list[Layer] = []):
             assert self.is_running, "模型未启动"
             batchsize = self.hyperoptim.params.batchsize
             learning_rate = self.hyperoptim.params.learning_rate
@@ -202,7 +202,7 @@ class Model():
             # 如果有真值且有学习率，后向传播并且优化
             if (learning_rate != 0 and supervised):
                 grad_params = self.graph._grad(collect_grad_params = True)
-                self.optim.optimize(grad_params, learning_rate) # type: ignore
+                self.optim.optimize(grad_params, learning_rate, ignore_layers) # type: ignore
             # 报告
             if report_level == 0:
                 self.recorder.train_record(level = 0)

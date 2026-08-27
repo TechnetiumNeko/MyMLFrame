@@ -17,7 +17,7 @@ class Optim():
     def _startrun(self) -> None:
         pass
 
-    def optimize(self, grad: dict[Layer, dict[str, arr]], learning_rate: float) -> None:
+    def optimize(self, grad: dict[Layer, dict[str, arr]], learning_rate: float, ignore_layers: list[Layer]) -> None:
         pass
 
     def _endrun(self) -> None:
